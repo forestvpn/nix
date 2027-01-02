@@ -7,18 +7,18 @@
     let
       # the signed fv-files archives, by hash
       files = {
-        x86_64-linux = { arch = "x86_64"; sha256 = "a8625f069f3e2578eb5fd627a3f6cae4324ec0c92d56c3d77617fee5b8c040aa"; };
-        aarch64-linux = { arch = "aarch64"; sha256 = "a341226f604f599a814cfbbdf2aaf6a68b6e289c4b7966d9558725cea7204ac5"; };
-        armv7l-linux = { arch = "armv7"; sha256 = "60e3daf0b54ccb79ed2ea2f95c4e1ea18602007d106f467e490b21855bb377fe"; };
+        x86_64-linux = { arch = "x86_64"; sha256 = "754a3caae14d5ad8fd50a01116a980f42b60c69afac78bca4833f95f0a2af2fe"; };
+        aarch64-linux = { arch = "aarch64"; sha256 = "ca22bbe6552667ba650063914e75f1af736902b0cc8afca3dbb55947cfcb6eba"; };
+        armv7l-linux = { arch = "armv7"; sha256 = "0dca5c23a5841a5e9d343243d9adbf3838545f2c64f368d7b0f01359a0e2a4e2"; };
       };
       package = { lib, stdenvNoCC, fetchurl }:
         let
           f = files.${stdenvNoCC.hostPlatform.system};
-          path = "fv-files/0.38.0/fv-0.38.0-linux-${f.arch}.tar.gz";
+          path = "fv-files/0.39.0/fv-0.39.0-linux-${f.arch}.tar.gz";
         in
         stdenvNoCC.mkDerivation {
           pname = "fv";
-          version = "0.38.0";
+          version = "0.39.0";
           src = fetchurl { urls = [ "https://github.com/forestvpn/downloads/releases/download/fvpn-downloads/${path}" "https://downloads.fvpn.net/${path}" ]; inherit (f) sha256; };
           dontFixup = true; # the signed bytes, unchanged
           installPhase = ''
@@ -72,6 +72,7 @@
                 ExecStart = "${fv}/bin/fv $FV_ARGS";
                 Restart = "on-failure";
                 RestartSec = 5;
+                OOMPolicy = "continue";
                 RestartPreventExitStatus = "78 2";
                 LimitNOFILE = 8192;
                 NoNewPrivileges = true;
